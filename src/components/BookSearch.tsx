@@ -1,21 +1,23 @@
-import { useState } from 'react';
-
+import { useState } from "react";
 
 export function BookSearch() {
-  const [bookIsbn, setBookIsbn] = useState('')
+  const [bookIsbn, setBookIsbn] = useState("");
+  const url = `https://openlibrary.org/api/books?bibkeys=ISBN:${bookIsbn}&format=json&jscmd=data`;
 
-   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setBookIsbn(e.target.value)
-  } 
-  function saveBook(e: React.SubmitEvent<HTMLFormElement>) {
-    e.preventDefault()
-    console.log(bookIsbn)
-    setBookIsbn('')
+  function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setBookIsbn(e.target.value);
+  }
+  async function searchBook(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const response = await fetch(url);
+    const result = await response.json();
+    console.log(result);
+    setBookIsbn("");
   }
   return (
-    <form onSubmit={saveBook}>
-      <input value={bookIsbn} onChange={handleInputChange}/>
-      <button>Save Book</button>
+    <form onSubmit={searchBook}>
+      <input value={bookIsbn} onChange={handleInputChange} />
+      <button>Look for book</button>
     </form>
   );
 }
