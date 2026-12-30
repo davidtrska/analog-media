@@ -4,7 +4,7 @@ A catalog of my physical media — books, LPs, movies and games — built as a l
 
 ## Status
 
-v1 in progress: books only.
+v1 complete: books only.
 
 ## Roadmap
 
