@@ -26,6 +26,15 @@ export function BookSearch() {
   function deleteBook(id: string) {
     setBooks(books.filter((book) => book.id !== id));
   }
+
+
+  function changeStatus(id: string, status: string) {
+  setBooks(
+    books.map((book) =>
+      book.id === id ? { ...book, status: status } : book
+    )
+  );
+}
   async function searchBook(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const response = await fetch(url);
@@ -52,7 +61,11 @@ export function BookSearch() {
           <li key={book.id}>
             {book.title}
             <p>{book.author}</p>
-            <p>{book.status}</p>
+            <select value={book.status} onChange={(e) => changeStatus(book.id, e.target.value)}>
+              <option value="owned">Owned</option>
+              <option value="reading">Reading</option>
+              <option value="finished">Finished</option>
+            </select>
             <button onClick={() => deleteBook(book.id)}>Delete</button>
           </li>
         ))}
