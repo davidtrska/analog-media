@@ -1,24 +1,39 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+type Book = {
+  title: string;
+  author: string;
+  status: string;
+  id: string;
+};
+
+const sampleBooks: Book[] = [
+  {
+    title: "Harry Potter",
+    author: "J.K. Rowling",
+    status: "owned",
+    id: "1",
+  },
+  {
+    title: "Narnia",
+    author: "C.S. Lewis",
+    status: "reading",
+    id: "2",
+  },
+];
 
 export function BookSearch() {
   const [bookIsbn, setBookIsbn] = useState("");
   const url = `https://openlibrary.org/api/books?bibkeys=ISBN:${bookIsbn}&format=json&jscmd=data`;
   const [searchTitle, setSearchTitle] = useState("");
 
-  const [books, setBooks] = useState([
-    {
-      title: "Harry Potter",
-      author: "J.K. Rowling",
-      status: "owned",
-      id: "1",
-    },
-    {
-      title: "Narnia",
-      author: "C.S. Lewis",
-      status: "reading",
-      id: "2",
-    },
-  ]);
+  const [books, setBooks] = useState<Book[]>(() => {
+    const saved = localStorage.getItem("books");
+    return saved ? JSON.parse(saved) : sampleBooks;
+  });
+
+  useEffect(() => {
+    localStorage.setItem("books", JSON.stringify(books));
+  }, [books]);
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     setBookIsbn(e.target.value);
@@ -42,12 +57,12 @@ export function BookSearch() {
     const foundBook = result["ISBN:" + bookIsbn];
     if (!foundBook) return;
     const newBook = {
-      title:  foundBook.title,
+      title: foundBook.title,
       author: foundBook.authors?.[0]?.name ?? "Unknown",
       status: "owned",
       id: bookIsbn,
     };
-    
+
     setBooks([...books, newBook]);
     setBookIsbn("");
   }
