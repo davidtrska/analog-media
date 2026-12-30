@@ -1,8 +1,9 @@
 import { useState } from "react";
 
 export function BookSearch() {
-  const [bookIsbn, setBookIsbn] = useState("");
+  const [bookIsbn, setBookIsbn] = useState("")
   const url = `https://openlibrary.org/api/books?bibkeys=ISBN:${bookIsbn}&format=json&jscmd=data`;
+  const [searchTitle, setSearchTitle] = useState("")
 
   const [books, setBooks] = useState([
     {
@@ -49,6 +50,8 @@ export function BookSearch() {
     setBookIsbn("");
   }
 
+  const visibleBooks = books.filter((book) => book.title.toLowerCase().includes(searchTitle.toLowerCase()));
+
   return (
     <>
       <form onSubmit={searchBook}>
@@ -56,8 +59,10 @@ export function BookSearch() {
         <button>Look for book</button>
       </form>
 
+      <input type="text"  placeholder="Search my books" value={searchTitle} onChange={(e) => setSearchTitle(e.target.value)}/>
+
       <ul>
-        {books.map((book) => (
+        {visibleBooks.map((book) => (
           <li key={book.id}>
             {book.title}
             <p>{book.author}</p>
