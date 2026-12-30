@@ -1,9 +1,9 @@
 import { useState } from "react";
 
 export function BookSearch() {
-  const [bookIsbn, setBookIsbn] = useState("")
+  const [bookIsbn, setBookIsbn] = useState("");
   const url = `https://openlibrary.org/api/books?bibkeys=ISBN:${bookIsbn}&format=json&jscmd=data`;
-  const [searchTitle, setSearchTitle] = useState("")
+  const [searchTitle, setSearchTitle] = useState("");
 
   const [books, setBooks] = useState([
     {
@@ -28,29 +28,33 @@ export function BookSearch() {
     setBooks(books.filter((book) => book.id !== id));
   }
 
-
   function changeStatus(id: string, status: string) {
-  setBooks(
-    books.map((book) =>
-      book.id === id ? { ...book, status: status } : book
-    )
-  );
-}
+    setBooks(
+      books.map((book) =>
+        book.id === id ? { ...book, status: status } : book,
+      ),
+    );
+  }
   async function searchBook(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const response = await fetch(url);
     const result = await response.json();
+    const foundBook = result["ISBN:" + bookIsbn];
+    if (!foundBook) return;
     const newBook = {
-      title: result?.["ISBN:" + bookIsbn]?.title,
-      author: result?.["ISBN:" + bookIsbn]?.authors[0].name,
+      title:  foundBook.title,
+      author: foundBook.authors?.[0]?.name ?? "Unknown",
       status: "owned",
       id: bookIsbn,
     };
+    
     setBooks([...books, newBook]);
     setBookIsbn("");
   }
 
-  const visibleBooks = books.filter((book) => book.title.toLowerCase().includes(searchTitle.toLowerCase()));
+  const visibleBooks = books.filter((book) =>
+    book.title.toLowerCase().includes(searchTitle.toLowerCase()),
+  );
 
   return (
     <>
@@ -59,14 +63,22 @@ export function BookSearch() {
         <button>Look for book</button>
       </form>
 
-      <input type="text"  placeholder="Search my books" value={searchTitle} onChange={(e) => setSearchTitle(e.target.value)}/>
+      <input
+        type="text"
+        placeholder="Search my books"
+        value={searchTitle}
+        onChange={(e) => setSearchTitle(e.target.value)}
+      />
 
       <ul>
         {visibleBooks.map((book) => (
           <li key={book.id}>
             {book.title}
             <p>{book.author}</p>
-            <select value={book.status} onChange={(e) => changeStatus(book.id, e.target.value)}>
+            <select
+              value={book.status}
+              onChange={(e) => changeStatus(book.id, e.target.value)}
+            >
               <option value="owned">Owned</option>
               <option value="reading">Reading</option>
               <option value="finished">Finished</option>
