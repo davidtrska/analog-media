@@ -23,7 +23,7 @@ const sampleBooks: Book[] = [
 
 export function BookSearch() {
   const [bookIsbn, setBookIsbn] = useState("");
-  const url = `https://openlibrary.org/api/books?bibkeys=ISBN:${bookIsbn}&format=json&jscmd=data`;
+  const [message, setMessage] = useState("");
   const [searchTitle, setSearchTitle] = useState("");
 
   const [books, setBooks] = useState<Book[]>(() => {
@@ -37,6 +37,7 @@ export function BookSearch() {
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     setBookIsbn(e.target.value);
+    setMessage("");
   }
 
   function deleteBook(id: string) {
@@ -52,18 +53,38 @@ export function BookSearch() {
   }
   async function searchBook(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    // The same ISBN can have dashes or not, so remove them.
+    const isbn = bookIsbn.replace(/[^0-9Xx]/g, "");
+    if (!isbn) {
+      setMessage("Enter an ISBN.");
+      return;
+    }
+    if (books.some((book) => book.id.replaceAll("-", "") === isbn)) {
+      setMessage("This book is already in your list.");
+      return;
+    }
+
+    const url = `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`;
     const response = await fetch(url);
     const result = await response.json();
-    const foundBook = result["ISBN:" + bookIsbn];
-    if (!foundBook) return;
+    const foundBook = result["ISBN:" + isbn];
+    if (!foundBook) {
+      setMessage("No book found for this ISBN.");
+      return;
+    }
     const newBook = {
       title: foundBook.title,
       author: foundBook.authors?.[0]?.name ?? "Unknown",
       status: "owned",
-      id: bookIsbn,
+      id: isbn,
     };
 
-    setBooks([...books, newBook]);
+    // Check again: a double click can start two searches at the same time.
+    setBooks((current) =>
+      current.some((book) => book.id === isbn)
+        ? current
+        : [...current, newBook],
+    );
     setBookIsbn("");
   }
 
@@ -72,11 +93,20 @@ export function BookSearch() {
   );
 
   return (
-    <>
+    <main>
+      <h1>Analog media</h1>
+
       <form onSubmit={searchBook}>
-        <input value={bookIsbn} onChange={handleInputChange} />
-        <button>Look for book</button>
+        <input
+          placeholder="Add by ISBN"
+          value={bookIsbn}
+          onChange={handleInputChange}
+        />
+        <button>Add book</button>
       </form>
+      <p className="message" role="status">
+        {message}
+      </p>
 
       <input
         type="text"
@@ -88,7 +118,7 @@ export function BookSearch() {
       <ul>
         {visibleBooks.map((book) => (
           <li key={book.id}>
-            {book.title}
+            <h2>{book.title}</h2>
             <p>{book.author}</p>
             <select
               value={book.status}
@@ -102,6 +132,6 @@ export function BookSearch() {
           </li>
         ))}
       </ul>
-    </>
+    </main>
   );
 }
